@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Tumor MRI Classifier — Explainable AI</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">🧠</span>
+    <div><h1>Brain Tumor MRI Classifier</h1>
+    <p>EfficientNet-B0 &middot; Grad-CAM Explainable AI</p></div>
+  </div>
+  <span id="modelBadge" class="badge badge-warn">Checking model…</span>
+</header>
+
+<main>
+  <section class="card upload-card">
+    <h2>Upload an MRI slice</h2>
+    <p class="muted">JPG / PNG, up to 10 MB. The image never leaves this service
+      except for the prediction request itself.</p>
+    <div id="dropzone" class="dropzone" tabindex="0">
+      <p class="dz-icon">📷</p>
+      <p><strong>Drag &amp; drop an MRI image here</strong><br>or click to browse</p>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+    <div id="sampleBar" class="sample-bar" hidden>
+      <span class="muted">Quick synthetic samples:</span>
+      <div id="sampleButtons" class="sample-buttons"></div>
+    </div>
+    <div class="preview-row">
+      <div class="preview-box">
+        <h3>Original</h3>
+        <img id="previewImg" alt="MRI preview" hidden>
+        <p id="previewEmpty" class="muted">No image selected yet.</p>
+      </div>
+      <div class="preview-box">
+        <div class="preview-header">
+          <h3 id="gradcamTitle">Grad-CAM explanation</h3>
+          <a id="downloadGradcam" class="download-link" download="gradcam_overlay.png" hidden>Download PNG</a>
+        </div>
+        <div id="gradcamStack" class="overlay-stack" hidden>
+          <img id="gradcamBaseImg" alt="MRI base">
+          <img id="heatmapOverlayImg" class="heatmap-layer" alt="Grad-CAM heatmap layer">
+        </div>
+        <img id="gradcamImg" alt="Grad-CAM heatmap" hidden>
+        <p id="gradcamEmpty" class="muted">Run “Predict + Explain” to see where the model looked.</p>
+        <label id="opacityWrap" class="opacity-control" hidden>
+          <span>Heatmap opacity: <strong id="opacityVal">55%</strong></span>
+          <input id="opacitySlider" type="range" min="0" max="100" value="55">
+        </label>
+      </div>
+    </div>
+    <div class="controls-row">
+      <label class="ctrl">
+        <span>Explain method</span>
+        <select id="methodSelect">
+          <option value="gradcam">Grad-CAM</option>
+          <option value="gradcam++" selected>Grad-CAM++</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        <span>Target class</span>
+        <select id="targetSelect">
+          <option value="">Auto (predicted)</option>
+          <option value="glioma">Glioma</option>
+          <option value="meningioma">Meningioma</option>
+          <option value="pituitary">Pituitary tumor</option>
+          <option value="notumor">No tumor</option>
+        </select>
+      </label>
+      <label class="ctrl checkbox-ctrl">
+        <input type="checkbox" id="ttaCheck">
+        <span>TTA (Predict)</span>
+      </label>
+    </div>
+    <div class="actions">
+      <button id="predictBtn" class="btn primary" disabled>Predict</button>
+      <button id="explainBtn" class="btn accent" disabled>Predict + Explain</button>
+      <button id="clearBtn" class="btn ghost">Clear</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <section id="resultCard" class="card result-card" hidden>
+    <div class="result-header">
+      <h2>Result</h2>
+      <span id="metaChip" class="meta-chip" hidden></span>
+    </div>
+    <div class="result-main">
+      <div>
+        <p class="muted">Predicted class</p>
+        <p id="predLabel" class="pred-label">—</p>
+        <p id="predDesc" class="muted"></p>
+      </div>
+      <div class="confidence">
+        <p class="muted">Confidence</p>
+        <p id="predConf" class="pred-conf">—</p>
+        <div class="bar"><div id="confBar" class="bar-fill"></div></div>
+      </div>
+    </div>
+    <p id="lowConfWarn" class="warn" hidden>⚠️ Low confidence — model is uncertain. Verify scan quality or confirm this is a valid brain MRI slice.</p>
+    <h3>Class probabilities</h3>
+    <div id="top3"></div>
+    <p id="trainedWarn" class="warn" hidden>⚠️ No trained checkpoint found — this
+      prediction comes from an untrained model. Train on the real dataset first.</p>
+  </section>
+
+  <section class="card">
+    <h2>Classes</h2>
+    <ul class="classes-list">
+      <li><strong>Glioma</strong> — tumor from glial cells</li>
+      <li><strong>Meningioma</strong> — tumor from the meninges</li>
+      <li><strong>Pituitary</strong> — tumor of the pituitary gland</li>
+      <li><strong>No tumor</strong> — no tumor visible in this slice</li>
+    </ul>
+    <p class="muted">Dataset: Brain Tumor MRI Dataset (Kaggle,
+      masoudnickparvar/brain-tumor-mri-dataset), 7,023 images, 4 classes.
+      No sample images are bundled — download the dataset or generate the
+      synthetic smoke-test set with
+      <code>python scripts/generate_synthetic_data.py</code>.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Medical disclaimer:</strong> This tool is for research and
+  education only. It is <strong>not a medical device</strong> and must not be
+  used to diagnose, treat, or make clinical decisions. Always consult a
+  qualified radiologist / clinician.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
